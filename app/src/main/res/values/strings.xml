@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">DJI Pilot App</string>
+    <string name="app_name" translatable="false">PilotApp</string>
+
+    <string name="dashboard_product_name" translatable="false">Product Name</string>
+    <string name="dashboard_payload_name" translatable="false">Payload Name</string>
+    <string name="dashboard_serial_number" translatable="false">Serial Number</string>
+    <string name="dashboard_activity_txt" translatable="false">Activity</string>
+    <string name="dashboard_map_txt" translatable="false">Map</string>
+    <string name="dashboard_fpv_txt" translatable="false">FPV</string>
+    <string name="dashboard_gallery_txt" translatable="false">Gallery</string>
 </resources>
