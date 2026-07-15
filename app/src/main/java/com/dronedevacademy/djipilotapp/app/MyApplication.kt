@@ -1,4 +1,4 @@
-package com.dronedevacademy.djipilotapp
+package com.dronedevacademy.djipilotapp.app
 
 import android.app.Application
 import android.content.Context

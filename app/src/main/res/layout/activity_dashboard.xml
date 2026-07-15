@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.dashboard.DashboardActivity"
+    android:background="@drawable/background">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/dashboardAppBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginBottom="5dp"
+        android:background="@color/colorPrimaryDark"
+        android:layoutDirection="rtl">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/dashboardTopAppBar"
+            style="@style/Widget.MaterialComponents.Light.ActionBar.Solid"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="15dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/batteryIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginRight="@dimen/uxsdk_10_dp"
+                    android:src="@drawable/outline_battery_android_frame_question"/>
+                <ImageView
+                    android:id="@+id/signalIcon"
+                    android:layout_width="@dimen/uxsdk_24_dp"
+                    android:layout_height="@dimen/uxsdk_15_dp"
+                    android:layout_marginRight="@dimen/uxsdk_10_dp"
+                    android:src="@drawable/uxsdk_ic_topbar_signal_level_5"/>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/app_name"
+                    android:layout_marginLeft="@dimen/uxsdk_50_dp"
+                    android:textColor="@color/white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+
+
+            </LinearLayout>
+
+        </com.google.android.material.appbar.MaterialToolbar>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <LinearLayout
+        android:id="@+id/dashboardContentLayout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/dashboardAppBarLayout"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        android:padding="@dimen/uxsdk_25_dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.45"
+            android:backgroundTint="@color/colorPrimaryDark"
+            app:strokeWidth="0dp"
+            >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:src="@drawable/djimavic3"
+                    android:layout_marginTop="@dimen/uxsdk_30_dp"/>
+                <TextView
+                    android:id="@+id/productName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashboard_product_name"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:gravity="center"
+                    android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                    android:padding="@dimen/uxsdk_2_dp"/>
+                <TextView
+                    android:id="@+id/payloadName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dashboard_payload_name"
+                    android:textColor="@color/white"
+                    android:gravity="center"
+                    android:textSize="@dimen/uxsdk_dic_text_size_16sp"
+                    android:padding="@dimen/uxsdk_2_dp"/>
+                <TextView
+                    android:id="@+id/serialNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="@string/dashboard_serial_number"
+                    android:textColor="@color/uxsdk_gray_58"
+                    android:gravity="center|bottom"
+                    android:textSize="@dimen/uxsdk_dic_text_size_16sp"
+                    android:padding="@dimen/uxsdk_5_dp"/>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.6"
+            android:orientation="vertical"
+            android:paddingLeft="@dimen/uxsdk_15_dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/mapActivityCard"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.3"
+                android:backgroundTint="@color/colorPrimaryDark"
+                app:strokeWidth="0dp"
+                >
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:src="@drawable/djirc2controller"
+                        android:adjustViewBounds="true"
+                        />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.6"
+                            android:text="@string/dashboard_map_txt"
+                            android:gravity="bottom|center"
+                            android:textSize="30sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.5"
+                            android:text="@string/dashboard_activity_txt"
+                            android:gravity="top|center"
+                            android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+
+
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fpvActivityCard"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.3"
+                android:backgroundTint="@color/colorPrimaryDark"
+                android:layout_marginTop="@dimen/uxsdk_15_dp"
+                android:layout_marginBottom="@dimen/uxsdk_15_dp"
+                app:strokeWidth="0dp"
+                >
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:src="@drawable/fpvglass"
+                        android:adjustViewBounds="true"
+                        />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.6"
+                            android:text="@string/dashboard_fpv_txt"
+                            android:gravity="bottom|center"
+                            android:textSize="30sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.5"
+                            android:text="@string/dashboard_activity_txt"
+                            android:gravity="top|center"
+                            android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+
+
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/galleryActivityCard"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.3"
+                android:backgroundTint="@color/colorPrimaryDark"
+                app:strokeWidth="0dp"
+                >
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:src="@drawable/djizenmuseh20t"
+                        android:adjustViewBounds="true"
+                        />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.5"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.6"
+                            android:text="@string/dashboard_gallery_txt"
+                            android:gravity="bottom|center"
+                            android:textSize="30sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp"
+                            android:layout_weight="0.5"
+                            android:text="@string/dashboard_activity_txt"
+                            android:gravity="top|center"
+                            android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/white"/>
+
+
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
