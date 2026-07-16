@@ -4,11 +4,13 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import dji.sdk.keyvalue.key.BatteryKey
 import dji.sdk.keyvalue.key.CameraKey
 import dji.sdk.keyvalue.key.FlightControllerKey
 import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.key.ProductKey
 import dji.sdk.keyvalue.value.camera.CameraType
+import dji.sdk.keyvalue.value.flightcontroller.GPSSignalLevel
 import dji.sdk.keyvalue.value.product.ProductType
 import dji.v5.common.callback.CommonCallbacks
 import dji.v5.common.error.IDJIError
@@ -29,6 +31,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     val productInfo = MutableLiveData<ProductType>()
     val cameraInfo = MutableLiveData<CameraType>()
     val serialNumber = MutableLiveData<String>()
+    val batteryRemainingPercentage = MutableLiveData<Int>()
+    val gpsSignalLevel = MutableLiveData<GPSSignalLevel>()
 
     // ─────────────────────────────────────────────────────────
     // Start/Stop Listeners
@@ -36,11 +40,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     fun startListeners() {
         Log.i(TAG, "startListeners")
         startProductConnectionListener()
+        startBatteryRemainingPercentageListener()
+        startGPSSignalLevelListener()
     }
 
     fun stopListeners() {
         Log.i(TAG, "stopListeners")
-        cancelProductConnectionListener()
+        cancelDJIListener()
     }
 
 
@@ -60,8 +66,43 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
-    fun cancelProductConnectionListener() {
-        KeyManager.getInstance().cancelListen(ProductKey.KeyConnection)
+    fun cancelDJIListener() {
+        KeyManager.getInstance().cancelListen(this)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Battery Percentage
+    // ─────────────────────────────────────────────────────────
+
+    fun startBatteryRemainingPercentageListener() {
+        KeyManager.getInstance().listen(
+            KeyTools.createKey(BatteryKey.KeyChargeRemainingInPercent),
+            this,
+            object : CommonCallbacks.KeyListener<Int> {
+                override fun onValueChange(p0: Int?, p1: Int?) {
+                    batteryRemainingPercentage.postValue(p1)
+                }
+            }
+        )
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // GPS Signal Level
+    // ─────────────────────────────────────────────────────────
+    fun startGPSSignalLevelListener() {
+        KeyManager.getInstance().listen(
+            KeyTools.createKey(FlightControllerKey.KeyGPSSignalLevel),
+            this,
+            object : CommonCallbacks.KeyListener<GPSSignalLevel> {
+                override fun onValueChange(
+                    p0: GPSSignalLevel?,
+                    p1: GPSSignalLevel?
+                ) {
+                    gpsSignalLevel.postValue(p1)
+                }
+
+            }
+        )
     }
 
     // ─────────────────────────────────────────────────────────

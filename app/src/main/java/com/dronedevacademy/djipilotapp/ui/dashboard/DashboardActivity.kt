@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityDashboardBinding
+import dji.sdk.keyvalue.value.flightcontroller.GPSSignalLevel
 
 class DashboardActivity : AppCompatActivity() {
 
@@ -75,6 +76,48 @@ class DashboardActivity : AppCompatActivity() {
         dashboardViewModel.serialNumber.observe(this) { number ->
             Log.i(TAG, "observeViewModel: Serial Number $number")
             binding.serialNumber.text = number
+        }
+
+        dashboardViewModel.batteryRemainingPercentage.observe(this) { chargeRemaining ->
+            binding.batteryIcon.setImageResource(getBatteryIconRec(chargeRemaining))
+        }
+
+        dashboardViewModel.gpsSignalLevel.observe(this) { gpsSignalLevel ->
+            binding.signalIcon.setImageResource(getGPSSignalIconRes(gpsSignalLevel))
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Get Icon Res For Battery Remaining percentage
+    // ─────────────────────────────────────────────────────────
+    private fun getBatteryIconRec(chargeRemaining: Int?): Int {
+        return when (chargeRemaining) {
+            null -> R.drawable.outline_battery_android_frame_question
+            in 0..9 -> R.drawable.outline_battery_android_frame_1
+            in 10..29 -> R.drawable.outline_battery_android_frame_2
+            in 30..49 -> R.drawable.outline_battery_android_frame_3
+            in 50..69 -> R.drawable.outline_battery_android_frame_4
+            in 70..89 -> R.drawable.outline_battery_android_frame_5
+            in 90..100 -> R.drawable.outline_battery_android_frame_6
+            else -> R.drawable.outline_battery_android_frame_6
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Get Icon Res For GPS Signal Level
+    // ─────────────────────────────────────────────────────────
+    private fun getGPSSignalIconRes(gpsSignalLevel: GPSSignalLevel?): Int {
+        return when (gpsSignalLevel?.name) {
+            null -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_0
+            "LEVEL_0" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_0
+            "LEVEL_1" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_1
+            "LEVEL_2" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_2
+            "LEVEL_3" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_3
+            "LEVEL_4" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_4
+            "LEVEL_5" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_5
+            "LEVEL_10" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_5
+            "LEVEL_NONE" -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_0
+            else -> dji.v5.ux.R.drawable.uxsdk_ic_topbar_signal_level_0
         }
     }
 
