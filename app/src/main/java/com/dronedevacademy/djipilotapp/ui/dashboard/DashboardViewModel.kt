@@ -22,7 +22,7 @@ import dji.v5.manager.interfaces.SDKManagerCallback
 class DashboardViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
-        private const val TAG = "DashboardViewModel"
+        private const val TAG = "DashboardViewModel"    
     }
 
     private var isSdkInitialized = false
