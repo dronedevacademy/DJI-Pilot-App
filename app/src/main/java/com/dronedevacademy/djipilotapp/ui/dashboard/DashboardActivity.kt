@@ -1,11 +1,13 @@
 package com.dronedevacademy.djipilotapp.ui.dashboard
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -15,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityDashboardBinding
+import com.dronedevacademy.djipilotapp.ui.map.MapActivity
 import dji.sdk.keyvalue.value.flightcontroller.GPSSignalLevel
 
 class DashboardActivity : AppCompatActivity() {
@@ -45,6 +48,20 @@ class DashboardActivity : AppCompatActivity() {
         checkAndRequestPermissions()
 
         observeViewModel()
+
+        binding.mapActivityCard.setOnClickListener(::onDashboardClickManager)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Click Manager
+    // ─────────────────────────────────────────────────────────
+    fun onDashboardClickManager(view: View) {
+        when (view.id) {
+            R.id.mapActivityCard -> {
+                val intent = Intent(this, MapActivity::class.java)
+                startActivity(intent)
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────
