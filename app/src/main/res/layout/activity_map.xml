@@ -12,4 +12,25 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        android:padding="@dimen/uxsdk_5_dp"
+        android:layout_marginLeft="@dimen/uxsdk_10_dp"
+        android:background="@drawable/selector_buttons_background">
+
+        <ImageButton
+            android:id="@+id/simulatorBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/uxsdk_10_dp"
+            android:background="@drawable/selector_round_button"
+            android:src="@drawable/uxsdk_ic_simulator"/>
+
+    </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

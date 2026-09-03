@@ -1,8 +1,12 @@
 package com.dronedevacademy.djipilotapp.ui.map
 
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityMapBinding
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
@@ -27,6 +31,13 @@ class MapActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupMapView()
+        observeViewModel()
+
+        mapViewModel.startListeners()
+
+        mapViewModel.checkSimulatorStatus()
+
+        binding.simulatorBtn.setOnClickListener(::onMapActivityClickManager)
     }
 
     private fun setupMapView() {
@@ -44,5 +55,51 @@ class MapActivity : AppCompatActivity() {
         mapView.scalebar.enabled = false
         //mapView.logo.enabled = false
         mapView.mapboxMap.loadStyle(Style.SATELLITE)
+    }
+
+    private fun observeViewModel() {
+        mapViewModel.simulatorState.observe(this) { state ->
+            updateSimulatorButton(state)
+        }
+
+        mapViewModel.simulatorMessage.observe(this) { message ->
+            Log.i(TAG, "observeViewModel: simulatorMessage $message")
+        }
+
+        mapViewModel.drone3DLocation.observe(this) { location ->
+            Log.i(
+                TAG,
+                "observeViewModel: drone location lat:${location.latitude} lng:${location.longitude} alt:${location.altitude}"
+            )
+        }
+    }
+
+    private fun onMapActivityClickManager(view: View) {
+        when (view.id) {
+            R.id.simulatorBtn -> {
+                val center = mapView.mapboxMap.cameraState.center
+                mapViewModel.toggleSimulator(center.latitude(), center.longitude())
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // DJI Simulator
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateSimulatorButton(state: MapViewModel.SimulatorState) {
+        val color = when (state) {
+            MapViewModel.SimulatorState.OFF -> Color.RED
+            MapViewModel.SimulatorState.LOADING -> Color.YELLOW
+            MapViewModel.SimulatorState.ON -> Color.GREEN
+        }
+
+        binding.simulatorBtn.setColorFilter(color)
+        binding.simulatorBtn.isEnabled = state != MapViewModel.SimulatorState.LOADING
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mapViewModel.stopListeners()
     }
 }
