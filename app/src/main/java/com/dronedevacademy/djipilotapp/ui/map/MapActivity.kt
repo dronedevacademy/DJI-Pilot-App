@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
@@ -14,6 +15,7 @@ import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.Style
+import com.mapbox.maps.plugin.animation.flyTo
 import com.mapbox.maps.plugin.annotation.annotations
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
@@ -26,6 +28,7 @@ class MapActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "MapActivity"
+        private const val DEFAULT_MAP_ZOOM_LEVEL = 16.0
     }
 
     private lateinit var binding: ActivityMapBinding
@@ -34,6 +37,10 @@ class MapActivity : AppCompatActivity() {
 
     private lateinit var pointAnnotationManager: PointAnnotationManager
     private var droneAnnotation: PointAnnotation? = null
+
+    private var isFollowDrone = false
+
+    private var landingConfirmDialog : AlertDialog? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +56,8 @@ class MapActivity : AppCompatActivity() {
         mapViewModel.checkSimulatorStatus()
 
         binding.simulatorBtn.setOnClickListener(::onMapActivityClickManager)
+        binding.droneFollowBtn.setOnClickListener(::onMapActivityClickManager)
+        binding.takeOffLandingBtn.setOnClickListener(::onMapActivityClickManager)
     }
 
     private fun setupMapView() {
@@ -86,6 +95,23 @@ class MapActivity : AppCompatActivity() {
             )
             updateDroneMarker(location)
         }
+
+        mapViewModel.droneAttitude.observe(this) { attitude ->
+            if (attitude != null) updateDroneAttitude(attitude.yaw)
+        }
+
+        mapViewModel.takeOffState.observe(this) { state ->
+            updateTakeOffButton(state)
+        }
+
+        mapViewModel.isLandingConfirmationNeeded.observe(this){ confirmation ->
+            if (confirmation){
+                showLandingConfirmDialog()
+            }else{
+                landingConfirmDialog?.dismiss()
+                landingConfirmDialog = null
+            }
+        }
     }
 
     private fun onMapActivityClickManager(view: View) {
@@ -94,6 +120,14 @@ class MapActivity : AppCompatActivity() {
                 val center = mapView.mapboxMap.cameraState.center
                 mapViewModel.toggleSimulator(center.latitude(), center.longitude())
             }
+
+            R.id.droneFollowBtn -> {
+                toggleFollowDrone()
+            }
+
+            R.id.takeOffLandingBtn -> {
+                mapViewModel.toggleTakeOff()
+            }
         }
     }
 
@@ -101,17 +135,17 @@ class MapActivity : AppCompatActivity() {
     // Drone Location
     // ─────────────────────────────────────────────────────────
 
-    private fun updateDroneMarker(location : LocationCoordinate3D){
+    private fun updateDroneMarker(location: LocationCoordinate3D) {
 
-        val point = Point.fromLngLat(location.longitude,location.latitude)
+        val point = Point.fromLngLat(location.longitude, location.latitude)
 
         val annotation = droneAnnotation
 
-        if (annotation == null){
+        if (annotation == null) {
             val iconBitmap = AppCompatResources
-                .getDrawable(this,R.drawable.ic_drone)
+                .getDrawable(this, R.drawable.ic_drone)
                 ?.toBitmap()
-                ?:return
+                ?: return
 
             droneAnnotation = pointAnnotationManager.create(
                 PointAnnotationOptions()
@@ -120,11 +154,88 @@ class MapActivity : AppCompatActivity() {
                     .withIconSize(1.0)
                     .withSymbolSortKey(10.0)
             )
-        } else{
+            setMapCameraZoom(point, DEFAULT_MAP_ZOOM_LEVEL)
+        } else {
             annotation.point = point
             pointAnnotationManager.update(annotation)
         }
+
+        if (isFollowDrone) {
+            mapView.mapboxMap.flyTo(
+                CameraOptions.Builder()
+                    .center(point)
+                    .zoom(DEFAULT_MAP_ZOOM_LEVEL)
+                    .build()
+            )
+        }
     }
+
+    // ─────────────────────────────────────────────────────────
+    // Drone Attitude
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateDroneAttitude(yaw: Double) {
+        val annotation = droneAnnotation ?: return
+        annotation.iconRotate = yaw
+        pointAnnotationManager.update(annotation)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Map Camera
+    // ─────────────────────────────────────────────────────────
+
+    private fun setMapCameraZoom(point: Point, zoom: Double) {
+        mapView.mapboxMap.setCamera(
+            CameraOptions.Builder()
+                .center(point)
+                .zoom(zoom)
+                .build()
+        )
+    }
+
+    private fun toggleFollowDrone() {
+        isFollowDrone = !isFollowDrone
+        updateFollowButton()
+    }
+
+    private fun updateFollowButton() {
+        val color = if (isFollowDrone) Color.GREEN else Color.WHITE
+        binding.droneFollowBtn.setColorFilter(color)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Landing/Takeoff
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateTakeOffButton(state: MapViewModel.TakeOffState) {
+        val iconRes = when (state) {
+            MapViewModel.TakeOffState.IDLE -> R.drawable.outline_flight_takeoff
+            MapViewModel.TakeOffState.TAKING_OFF -> R.drawable.baseline_pause
+            MapViewModel.TakeOffState.FLYING -> R.drawable.outline_flight_land
+            MapViewModel.TakeOffState.LANDING -> R.drawable.baseline_pause
+        }
+        binding.takeOffLandingBtn.setImageResource(iconRes)
+    }
+
+    private fun showLandingConfirmDialog(){
+        if (landingConfirmDialog?.isShowing == true) return
+
+        landingConfirmDialog = AlertDialog.Builder(this)
+            .setTitle("Confirm Landing")
+            .setMessage("Aircraft is hovering near the ground, please confirm the landing")
+            .setCancelable(false)
+            .setPositiveButton("Confirm"){ dialog, _->
+                mapViewModel.confirmLanding()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel"){dialog, _->
+                mapViewModel.stopLanding()
+                dialog.dismiss()
+            }
+            .create()
+        landingConfirmDialog?.show()
+    }
+
     // ─────────────────────────────────────────────────────────
     // DJI Simulator
     // ─────────────────────────────────────────────────────────

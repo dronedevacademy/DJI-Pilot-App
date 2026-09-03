@@ -31,6 +31,24 @@
             android:background="@drawable/selector_round_button"
             android:src="@drawable/uxsdk_ic_simulator"/>
 
+        <ImageButton
+            android:id="@+id/droneFollowBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/uxsdk_10_dp"
+            android:layout_marginTop="@dimen/uxsdk_5_dp"
+            android:background="@drawable/selector_round_button"
+            android:src="@drawable/outline_follwo_drone"/>
+
+        <ImageButton
+            android:id="@+id/takeOffLandingBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/uxsdk_10_dp"
+            android:layout_marginTop="@dimen/uxsdk_5_dp"
+            android:background="@drawable/selector_round_button"
+            android:src="@drawable/outline_flight_takeoff"/>
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
