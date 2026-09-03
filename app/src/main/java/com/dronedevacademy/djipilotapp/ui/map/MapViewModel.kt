@@ -30,6 +30,7 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
     val simulatorMessage = MutableLiveData<String>()
     val simulatorState = MutableLiveData(SimulatorState.OFF)
 
+    //--------------------------------------------------------------
     private val keyManager = KeyManager.getInstance()
 
     val drone3DLocation = MutableLiveData<LocationCoordinate3D>()

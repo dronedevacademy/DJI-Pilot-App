@@ -6,13 +6,21 @@ import android.util.Log
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.drawable.toBitmap
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityMapBinding
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.Style
+import com.mapbox.maps.plugin.annotation.annotations
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotation
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.scalebar.scalebar
+import dji.sdk.keyvalue.value.common.LocationCoordinate3D
 
 class MapActivity : AppCompatActivity() {
 
@@ -23,6 +31,9 @@ class MapActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMapBinding
     private val mapViewModel: MapViewModel by viewModels()
     private lateinit var mapView: MapView
+
+    private lateinit var pointAnnotationManager: PointAnnotationManager
+    private var droneAnnotation: PointAnnotation? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,6 +66,8 @@ class MapActivity : AppCompatActivity() {
         mapView.scalebar.enabled = false
         //mapView.logo.enabled = false
         mapView.mapboxMap.loadStyle(Style.SATELLITE)
+
+        pointAnnotationManager = mapView.annotations.createPointAnnotationManager()
     }
 
     private fun observeViewModel() {
@@ -71,6 +84,7 @@ class MapActivity : AppCompatActivity() {
                 TAG,
                 "observeViewModel: drone location lat:${location.latitude} lng:${location.longitude} alt:${location.altitude}"
             )
+            updateDroneMarker(location)
         }
     }
 
@@ -83,6 +97,34 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
+    // ─────────────────────────────────────────────────────────
+    // Drone Location
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateDroneMarker(location : LocationCoordinate3D){
+
+        val point = Point.fromLngLat(location.longitude,location.latitude)
+
+        val annotation = droneAnnotation
+
+        if (annotation == null){
+            val iconBitmap = AppCompatResources
+                .getDrawable(this,R.drawable.ic_drone)
+                ?.toBitmap()
+                ?:return
+
+            droneAnnotation = pointAnnotationManager.create(
+                PointAnnotationOptions()
+                    .withPoint(point)
+                    .withIconImage(iconBitmap)
+                    .withIconSize(1.0)
+                    .withSymbolSortKey(10.0)
+            )
+        } else{
+            annotation.point = point
+            pointAnnotationManager.update(annotation)
+        }
+    }
     // ─────────────────────────────────────────────────────────
     // DJI Simulator
     // ─────────────────────────────────────────────────────────
