@@ -87,14 +87,14 @@ class DashboardActivity : AppCompatActivity() {
 
         dashboardViewModel.cameraInfo.observe(this) { cameraInfo ->
             Log.i(TAG, "observeViewModel: Camera Name ${cameraInfo.name}")
-            //binding.payloadName.text = cameraInfo.name
-            binding.payloadName.text = "M3M"
+            binding.payloadName.text = cameraInfo.name
+
         }
 
         dashboardViewModel.serialNumber.observe(this) { number ->
             Log.i(TAG, "observeViewModel: Serial Number $number")
-            //binding.serialNumber.text = number
-            binding.serialNumber.text = "1581F5FKD236Q00DY171"
+            binding.serialNumber.text = number
+
         }
 
         dashboardViewModel.batteryRemainingPercentage.observe(this) { chargeRemaining ->
