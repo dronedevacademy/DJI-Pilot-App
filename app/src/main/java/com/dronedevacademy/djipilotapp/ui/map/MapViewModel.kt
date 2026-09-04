@@ -9,7 +9,9 @@ import dji.sdk.keyvalue.key.FlightControllerKey
 import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.value.common.Attitude
 import dji.sdk.keyvalue.value.common.EmptyMsg
+import dji.sdk.keyvalue.value.common.LocationCoordinate2D
 import dji.sdk.keyvalue.value.common.LocationCoordinate3D
+import dji.sdk.keyvalue.value.flightcontroller.GoHomeState
 import dji.v5.common.callback.CommonCallbacks
 import dji.v5.common.error.IDJIError
 import dji.v5.manager.KeyManager
@@ -51,6 +53,10 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
 
     val isLandingConfirmationNeeded = MutableLiveData<Boolean>()
 
+    val homePointLocation = MutableLiveData<LocationCoordinate2D>()
+
+    val rthState = MutableLiveData<GoHomeState>()
+
 
     // ─────────────────────────────────────────────────────────
     // Start / Stop Listeners
@@ -61,6 +67,11 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
         startDroneLocationListener()
         startDroneAttitudeListener()
         startFlightStatusListener()
+        startGoHomeStatusListener()
+        startLandingConfirmationNeededListener()
+
+        // call here only one time
+        getHomePointLocation()
     }
 
     fun stopListeners() {
@@ -256,6 +267,115 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
 
             }
         )
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Drone RTH
+    // ─────────────────────────────────────────────────────────
+
+    private fun getHomePointLocation(){
+        keyManager.getValue(
+            KeyTools.createKey(FlightControllerKey.KeyHomeLocation),
+            object : CommonCallbacks.CompletionCallbackWithParam<LocationCoordinate2D>{
+                override fun onSuccess(location: LocationCoordinate2D?) {
+                    Log.i(TAG, "onSuccess: home point location ${location?.latitude} , ${location?.longitude}")
+                    homePointLocation.postValue(location)
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: home point location error $error")
+                }
+
+            }
+        )
+    }
+
+    private fun setHomePointLocation (locationCoordinate2D: LocationCoordinate2D){
+        keyManager.setValue(
+            KeyTools.createKey(FlightControllerKey.KeyHomeLocation),
+            locationCoordinate2D,
+            object : CommonCallbacks.CompletionCallback{
+                override fun onSuccess() {
+                    Log.i(TAG, "onSuccess: set home point location")
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: set home point location error $error")
+                }
+
+            }
+        )
+    }
+
+    private fun startRTH(){
+        keyManager.performAction(
+            KeyTools.createKey(FlightControllerKey.KeyStartGoHome),
+            object : CommonCallbacks.CompletionCallbackWithParam<EmptyMsg>{
+                override fun onSuccess(p0: EmptyMsg?) {
+                    Log.i(TAG, "onSuccess: start go home action")
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: start go home action error $error", )
+                }
+
+            }
+        )
+    }
+
+    private fun stopRTH(){
+        keyManager.performAction(
+            KeyTools.createKey(FlightControllerKey.KeyStopGoHome),
+            object : CommonCallbacks.CompletionCallbackWithParam<EmptyMsg>{
+                override fun onSuccess(p0: EmptyMsg?) {
+                    Log.i(TAG, "onSuccess: stop go home action")
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: stop go home action error $error")
+                }
+
+            }
+        )
+    }
+
+    private fun startGoHomeStatusListener(){
+        keyManager.listen(
+            KeyTools.createKey(FlightControllerKey.KeyGoHomeStatus),
+            this,
+            object : CommonCallbacks.KeyListener<GoHomeState>{
+                override fun onValueChange(
+                    oldState: GoHomeState?,
+                    newState: GoHomeState?
+                ) {
+                    rthState.postValue(newState)
+                }
+
+            }
+        )
+    }
+
+    fun toggleHomePoint(){
+        when (rthState.value){
+            GoHomeState.RETURNING_TO_HOME -> {
+                stopRTH()
+            }
+            GoHomeState.LANDING -> {
+                stopRTH()
+            }
+            else -> {
+                if (isFlying.value == true || takeOffState.value == TakeOffState.FLYING){
+                    startRTH()
+                }else{
+                    setHomePointLocation(
+                        LocationCoordinate2D(
+                            drone3DLocation.value?.latitude,
+                            drone3DLocation.value?.longitude
+                        )
+                    )
+                }
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────

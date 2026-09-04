@@ -22,7 +22,9 @@ import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
 import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.scalebar.scalebar
+import dji.sdk.keyvalue.value.common.LocationCoordinate2D
 import dji.sdk.keyvalue.value.common.LocationCoordinate3D
+import dji.sdk.keyvalue.value.flightcontroller.GoHomeState
 
 class MapActivity : AppCompatActivity() {
 
@@ -38,9 +40,11 @@ class MapActivity : AppCompatActivity() {
     private lateinit var pointAnnotationManager: PointAnnotationManager
     private var droneAnnotation: PointAnnotation? = null
 
+    private var homeAnnotation: PointAnnotation? = null
+
     private var isFollowDrone = false
 
-    private var landingConfirmDialog : AlertDialog? = null
+    private var landingConfirmDialog: AlertDialog? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +62,7 @@ class MapActivity : AppCompatActivity() {
         binding.simulatorBtn.setOnClickListener(::onMapActivityClickManager)
         binding.droneFollowBtn.setOnClickListener(::onMapActivityClickManager)
         binding.takeOffLandingBtn.setOnClickListener(::onMapActivityClickManager)
+        binding.homePointBtn.setOnClickListener(::onMapActivityClickManager)
     }
 
     private fun setupMapView() {
@@ -104,13 +109,23 @@ class MapActivity : AppCompatActivity() {
             updateTakeOffButton(state)
         }
 
-        mapViewModel.isLandingConfirmationNeeded.observe(this){ confirmation ->
-            if (confirmation){
+        mapViewModel.isLandingConfirmationNeeded.observe(this) { confirmation ->
+            Log.i(TAG, "observeViewModel: isLandingConfirmationNeeded $confirmation")
+            if (confirmation) {
                 showLandingConfirmDialog()
-            }else{
+            } else {
                 landingConfirmDialog?.dismiss()
                 landingConfirmDialog = null
             }
+        }
+
+        mapViewModel.rthState.observe(this) { state ->
+            Log.i(TAG, "observeViewModel: RTH state $state")
+            updateHomePointButton(state)
+        }
+
+        mapViewModel.homePointLocation.observe(this) { homeLocation ->
+            updateHomePointMarker(homeLocation)
         }
     }
 
@@ -127,6 +142,10 @@ class MapActivity : AppCompatActivity() {
 
             R.id.takeOffLandingBtn -> {
                 mapViewModel.toggleTakeOff()
+            }
+
+            R.id.homePointBtn -> {
+                mapViewModel.toggleHomePoint()
             }
         }
     }
@@ -217,23 +236,59 @@ class MapActivity : AppCompatActivity() {
         binding.takeOffLandingBtn.setImageResource(iconRes)
     }
 
-    private fun showLandingConfirmDialog(){
+    private fun showLandingConfirmDialog() {
         if (landingConfirmDialog?.isShowing == true) return
 
         landingConfirmDialog = AlertDialog.Builder(this)
             .setTitle("Confirm Landing")
             .setMessage("Aircraft is hovering near the ground, please confirm the landing")
             .setCancelable(false)
-            .setPositiveButton("Confirm"){ dialog, _->
+            .setPositiveButton("Confirm") { dialog, _ ->
                 mapViewModel.confirmLanding()
                 dialog.dismiss()
             }
-            .setNegativeButton("Cancel"){dialog, _->
+            .setNegativeButton("Cancel") { dialog, _ ->
                 mapViewModel.stopLanding()
                 dialog.dismiss()
             }
             .create()
         landingConfirmDialog?.show()
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Home Point & RTH
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateHomePointButton(state: GoHomeState?) {
+        val iconRes = when (state) {
+            GoHomeState.RETURNING_TO_HOME -> R.drawable.baseline_pause
+            GoHomeState.LANDING -> R.drawable.baseline_pause
+            else -> R.drawable.sharp_h_mobiledata
+        }
+        binding.homePointBtn.setImageResource(iconRes)
+    }
+
+    private fun updateHomePointMarker(location: LocationCoordinate2D) {
+        val point = Point.fromLngLat(location.longitude, location.latitude)
+        val annotation = homeAnnotation
+        if (annotation == null) {
+            val iconBitmap = AppCompatResources
+                .getDrawable(this, dji.v5.ux.R.drawable.uxsdk_ic_home)
+                ?.toBitmap()
+                ?: return
+
+            homeAnnotation = pointAnnotationManager.create(
+                PointAnnotationOptions()
+                    .withPoint(point)
+                    .withIconImage(iconBitmap)
+                    .withIconSize(1.5)
+                    .withSymbolSortKey(1.0)
+            )
+
+        } else {
+            annotation.point = point
+            pointAnnotationManager.update(annotation)
+        }
     }
 
     // ─────────────────────────────────────────────────────────
