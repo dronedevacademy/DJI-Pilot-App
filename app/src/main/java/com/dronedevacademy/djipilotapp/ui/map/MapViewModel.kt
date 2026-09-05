@@ -61,6 +61,7 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
         startDroneLocationListener()
         startDroneAttitudeListener()
         startFlightStatusListener()
+        startLandingConfirmationNeededListener()
     }
 
     fun stopListeners() {
