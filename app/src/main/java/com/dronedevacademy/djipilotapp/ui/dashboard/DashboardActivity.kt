@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityDashboardBinding
+import com.dronedevacademy.djipilotapp.ui.fpv.FpvActivity
 import com.dronedevacademy.djipilotapp.ui.map.MapActivity
 import dji.sdk.keyvalue.value.flightcontroller.GPSSignalLevel
 
@@ -59,6 +60,11 @@ class DashboardActivity : AppCompatActivity() {
         when (view.id) {
             R.id.mapActivityCard -> {
                 val intent = Intent(this, MapActivity::class.java)
+                startActivity(intent)
+            }
+
+            R.id.fpvActivityCard -> {
+                val intent = Intent(this, FpvActivity::class.java)
                 startActivity(intent)
             }
         }
