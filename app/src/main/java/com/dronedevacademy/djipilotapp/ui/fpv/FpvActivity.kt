@@ -36,6 +36,7 @@ class FpvActivity : AppCompatActivity() {
 
         binding.secondaryVideoWidget.setOnClickListener(::onFpvActivityClickManager)
         binding.cameraModeButton.setOnClickListener(::onFpvActivityClickManager)
+        binding.cameraActionButton.setOnClickListener(::onFpvActivityClickManager)
     }
 
     private fun observerViewModel() {
@@ -64,6 +65,10 @@ class FpvActivity : AppCompatActivity() {
 
             R.id.cameraModeButton -> {
                 fpvViewModel.toggleCameraMode()
+            }
+
+            R.id.cameraActionButton -> {
+                fpvViewModel.toggleCameraAction()
             }
         }
     }
@@ -112,13 +117,21 @@ class FpvActivity : AppCompatActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun updateCameraModeButton(mode: CameraMode) {
-        val iconRes = when (mode) {
-            CameraMode.PHOTO_NORMAL -> R.drawable.outline_photo_mode
-            CameraMode.VIDEO_NORMAL -> R.drawable.outline_video_mode
-            else -> R.drawable.outline_warning
+//        val iconRes = when (mode) {
+//            CameraMode.PHOTO_NORMAL -> R.drawable.outline_photo_mode
+//            CameraMode.VIDEO_NORMAL -> R.drawable.outline_video_mode
+//            else -> R.drawable.outline_warning
+//        }
+
+        val (modeIconRes, actionIconRes) = when (mode){
+            CameraMode.VIDEO_NORMAL ->
+                R.drawable.outline_video_mode to R.drawable.outline_start_video
+            else -> // Photo normal and any unsupported mode
+                R.drawable.outline_photo_mode to R.drawable.outline_capture_photo
         }
 
-        binding.cameraModeButton.setImageResource(iconRes)
+        binding.cameraModeButton.setImageResource(modeIconRes)
+        binding.cameraActionButton.setImageResource(actionIconRes)
     }
 
 

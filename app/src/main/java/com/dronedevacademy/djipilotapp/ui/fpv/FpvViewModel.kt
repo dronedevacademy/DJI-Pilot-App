@@ -8,6 +8,7 @@ import dji.sdk.keyvalue.key.CameraKey
 import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.value.camera.CameraMode
 import dji.sdk.keyvalue.value.common.ComponentIndexType
+import dji.sdk.keyvalue.value.common.EmptyMsg
 import dji.v5.common.callback.CommonCallbacks
 import dji.v5.common.error.IDJIError
 import dji.v5.manager.KeyManager
@@ -110,5 +111,36 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ─────────────────────────────────────────────────────────
+    // Photo Mode
+    // ─────────────────────────────────────────────────────────
+
+    private fun shootPhoto(){
+        keyManager.performAction(
+            KeyTools.createKey(CameraKey.KeyStartShootPhoto),
+            object : CommonCallbacks.CompletionCallbackWithParam<EmptyMsg>{
+                override fun onSuccess(p0: EmptyMsg?) {
+                    Log.i(TAG, "onSuccess: shooting photo was successful")
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: error in shooting photo $error")
+                }
+
+            }
+        )
+    }
+
+    fun toggleCameraAction(){
+        when(cameraMode.value){
+            CameraMode.PHOTO_NORMAL -> {
+                shootPhoto()
+            }
+            CameraMode.VIDEO_NORMAL -> {
+                // start video record
+            }
+            else -> {}
+        }
+    }
 
 }

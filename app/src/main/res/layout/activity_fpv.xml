@@ -40,6 +40,15 @@
             android:background="@drawable/selector_round_button"
             android:src="@drawable/outline_photo_mode"/>
 
+        <ImageButton
+            android:id="@+id/cameraActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/uxsdk_10_dp"
+            android:layout_marginTop="@dimen/uxsdk_5_dp"
+            android:background="@drawable/selector_round_button"
+            android:src="@drawable/outline_capture_photo"/>
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
