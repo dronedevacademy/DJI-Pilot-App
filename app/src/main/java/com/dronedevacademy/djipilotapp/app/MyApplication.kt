@@ -10,18 +10,8 @@ import dji.v5.manager.SDKManager
 import dji.v5.manager.interfaces.SDKManagerCallback
 
 class MyApplication: Application() {
-
-    companion object{
-        private const val TAG = "MyApplication"
-    }
     override fun attachBaseContext(base: Context?) {
         super.attachBaseContext(base)
         Helper.install(this)
     }
-
-    override fun onCreate() {
-        super.onCreate()
-
-    }
-
 }

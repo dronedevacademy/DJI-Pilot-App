@@ -24,7 +24,11 @@ android {
 
     packaging {
         jniLibs {
+            // Required when android:extractNativeLibs="true" (DJI needs extraction).
+            useLegacyPackaging = true
+            // Prefer the app jniLibs copy (DJI's libc++). Mapbox's version breaks DJI JNI.
             pickFirsts.add("lib/arm64-v8a/libc++_shared.so")
+            pickFirsts.add("**/libc++_shared.so")
             keepDebugSymbols += listOf(
                 "**/libconstants.so",
                 "**/libdji_innertools.so",
@@ -57,7 +61,7 @@ android {
         }
     }
 
-    buildFeatures{
+    buildFeatures {
         viewBinding = true
     }
 
@@ -94,4 +98,11 @@ dependencies {
     implementation(libs.dji.sdk.v5.aircraft)
     compileOnly(libs.dji.sdk.v5.aircraft.provided)
     implementation(project(":android-sdk-v5-uxsdk"))
+
+    // Mapbox Maps (default "android" artifact — not android-ndk27)
+    implementation(libs.mapbox.maps)
+    // MapLibre (via UXSDK) and Mapbox both ship com.mapbox.geojson.*; keep Mapbox's.
+    configurations.all {
+        exclude(group = "org.maplibre.gl", module = "android-sdk-geojson")
+    }
 }
