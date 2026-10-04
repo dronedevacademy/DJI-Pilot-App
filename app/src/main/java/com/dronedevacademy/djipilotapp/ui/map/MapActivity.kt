@@ -35,7 +35,7 @@ class MapActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMapBinding
     private val mapViewModel: MapViewModel by viewModels()
-    private lateinit var mapView: MapView
+        private lateinit var mapView: MapView
 
     private lateinit var pointAnnotationManager: PointAnnotationManager
     private var droneAnnotation: PointAnnotation? = null
