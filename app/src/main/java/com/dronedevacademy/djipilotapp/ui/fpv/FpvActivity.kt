@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityFpvBinding
+import dji.sdk.keyvalue.value.camera.CameraMode
 import dji.sdk.keyvalue.value.common.ComponentIndexType
 
 class FpvActivity : AppCompatActivity() {
@@ -31,8 +32,10 @@ class FpvActivity : AppCompatActivity() {
 
         observerViewModel()
         fpvViewModel.getAvailableCameraList()
+        fpvViewModel.getCameraMode()
 
         binding.secondaryVideoWidget.setOnClickListener(::onFpvActivityClickManager)
+        binding.cameraModeButton.setOnClickListener(::onFpvActivityClickManager)
     }
 
     private fun observerViewModel() {
@@ -47,12 +50,20 @@ class FpvActivity : AppCompatActivity() {
                 Log.e(TAG, "observerViewModel: No Camera Available")
             }
         }
+
+        fpvViewModel.cameraMode.observe(this){ mode ->
+            updateCameraModeButton(mode)
+        }
     }
 
     fun onFpvActivityClickManager(view: View) {
         when (view.id) {
             R.id.secondaryVideoWidget -> {
                 swapVideoSources()
+            }
+
+            R.id.cameraModeButton -> {
+                fpvViewModel.toggleCameraMode()
             }
         }
     }
@@ -94,6 +105,20 @@ class FpvActivity : AppCompatActivity() {
         val secondary = secondarySource ?: return
 
         setSource(primary = secondary, secondary = primary)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // Camera Mode
+    // ─────────────────────────────────────────────────────────
+
+    private fun updateCameraModeButton(mode: CameraMode) {
+        val iconRes = when (mode) {
+            CameraMode.PHOTO_NORMAL -> R.drawable.outline_photo_mode
+            CameraMode.VIDEO_NORMAL -> R.drawable.outline_video_mode
+            else -> R.drawable.outline_warning
+        }
+
+        binding.cameraModeButton.setImageResource(iconRes)
     }
 
 

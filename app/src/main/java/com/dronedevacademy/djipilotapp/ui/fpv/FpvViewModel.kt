@@ -4,34 +4,43 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import dji.sdk.keyvalue.key.CameraKey
+import dji.sdk.keyvalue.key.KeyTools
+import dji.sdk.keyvalue.value.camera.CameraMode
 import dji.sdk.keyvalue.value.common.ComponentIndexType
+import dji.v5.common.callback.CommonCallbacks
+import dji.v5.common.error.IDJIError
+import dji.v5.manager.KeyManager
 import dji.v5.manager.datacenter.MediaDataCenter
 import dji.v5.manager.interfaces.ICameraStreamManager
 
-class FpvViewModel (application: Application): AndroidViewModel(application) {
+class FpvViewModel(application: Application) : AndroidViewModel(application) {
 
-    companion object{
+    companion object {
         private const val TAG = "FpvViewModel"
     }
 
     private val mediaDataCenter = MediaDataCenter.getInstance()
-    val cameraList : MutableLiveData<List<ComponentIndexType?>> = MutableLiveData()
-    private lateinit var avaiableCameraUpdateListener : ICameraStreamManager.AvailableCameraUpdatedListener
+    val cameraList: MutableLiveData<List<ComponentIndexType?>> = MutableLiveData()
+    private lateinit var availableCameraUpdateListener: ICameraStreamManager.AvailableCameraUpdatedListener
+
+    private val keyManager = KeyManager.getInstance()
+    val cameraMode = MutableLiveData(CameraMode.PHOTO_NORMAL)
 
     // ─────────────────────────────────────────────────────────
     // FPV Widget
     // ─────────────────────────────────────────────────────────
 
-    fun getAvailableCameraList(){
+    fun getAvailableCameraList() {
 
-        if(::avaiableCameraUpdateListener.isInitialized){
+        if (::availableCameraUpdateListener.isInitialized) {
             mediaDataCenter
                 .cameraStreamManager
-                .removeAvailableCameraUpdatedListener(avaiableCameraUpdateListener)
+                .removeAvailableCameraUpdatedListener(availableCameraUpdateListener)
         }
 
-        avaiableCameraUpdateListener =
-            object : ICameraStreamManager.AvailableCameraUpdatedListener{
+        availableCameraUpdateListener =
+            object : ICameraStreamManager.AvailableCameraUpdatedListener {
                 override fun onAvailableCameraUpdated(availableCameraList: List<ComponentIndexType?>) {
                     Log.i(TAG, "onAvailableCameraUpdated: size : ${availableCameraList.size}")
                     cameraList.postValue(availableCameraList)
@@ -46,8 +55,60 @@ class FpvViewModel (application: Application): AndroidViewModel(application) {
 
         mediaDataCenter
             .cameraStreamManager
-            .removeAvailableCameraUpdatedListener(avaiableCameraUpdateListener)
+            .removeAvailableCameraUpdatedListener(availableCameraUpdateListener)
 
     }
+
+    // ─────────────────────────────────────────────────────────
+    // Camera Mode
+    // ─────────────────────────────────────────────────────────
+
+    fun getCameraMode() {
+        keyManager.getValue(
+            KeyTools.createKey(CameraKey.KeyCameraMode),
+            object : CommonCallbacks.CompletionCallbackWithParam<CameraMode> {
+                override fun onSuccess(mode: CameraMode?) {
+                    Log.i(TAG, "onSuccess: Camera Mode is $mode")
+                    cameraMode.postValue(mode)
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: get camera mode error $error")
+                }
+
+            }
+        )
+    }
+
+    private fun setCameraMode(mode: CameraMode) {
+        keyManager.setValue(
+            KeyTools.createKey(CameraKey.KeyCameraMode),
+            mode,
+            object : CommonCallbacks.CompletionCallback {
+                override fun onSuccess() {
+                    Log.i(TAG, "onSuccess: set camera mode was successful to $mode")
+                    cameraMode.postValue(mode)
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e(TAG, "onFailure: error in setting camera mode $error")
+                }
+
+            }
+        )
+    }
+
+    fun toggleCameraMode() {
+        when (cameraMode.value) {
+            CameraMode.PHOTO_NORMAL -> {
+                setCameraMode(CameraMode.VIDEO_NORMAL)
+            }
+            CameraMode.VIDEO_NORMAL -> {
+                setCameraMode(CameraMode.PHOTO_NORMAL)
+            }
+            else -> {}
+        }
+    }
+
 
 }
