@@ -51,6 +51,7 @@ class DashboardActivity : AppCompatActivity() {
         observeViewModel()
 
         binding.mapActivityCard.setOnClickListener(::onDashboardClickManager)
+        binding.fpvActivityCard.setOnClickListener(::onDashboardClickManager)
     }
 
     // ─────────────────────────────────────────────────────────

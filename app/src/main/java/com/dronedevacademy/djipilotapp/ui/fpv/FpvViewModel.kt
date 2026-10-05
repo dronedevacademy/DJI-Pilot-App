@@ -48,7 +48,6 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 override fun onCameraStreamEnableUpdate(cameraStreamEnableMap: Map<ComponentIndexType?, Boolean?>) {
-                    super.onCameraStreamEnableUpdate(cameraStreamEnableMap)
                     Log.i(TAG, "onCameraStreamEnableUpdate: $cameraStreamEnableMap")
                 }
 
@@ -56,7 +55,7 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
 
         mediaDataCenter
             .cameraStreamManager
-            .removeAvailableCameraUpdatedListener(availableCameraUpdateListener)
+            .addAvailableCameraUpdatedListener(availableCameraUpdateListener)
 
     }
 
@@ -107,7 +106,9 @@ class FpvViewModel(application: Application) : AndroidViewModel(application) {
             CameraMode.VIDEO_NORMAL -> {
                 setCameraMode(CameraMode.PHOTO_NORMAL)
             }
-            else -> {}
+            else -> {
+                setCameraMode(CameraMode.PHOTO_NORMAL)
+            }
         }
     }
 
