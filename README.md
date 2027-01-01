@@ -2,7 +2,7 @@
 
 An Android app for DJI drones, built step by step with **DJI Mobile SDK V5** and Kotlin. It is the course project of [DroneDev Academy](https://dronedevacademy.com).
 
-The app connects to a drone, shows its status, and displays it live on a Mapbox satellite map. From the map you can take off, land, return to home, and run the DJI simulator.
+The app connects to a drone, shows its status, and displays it live on a Mapbox satellite map. From the map you can take off, land, return to home, and run the DJI simulator. On the FPV screen you can watch the live video, take photos, record video, and check the SD card.
 
 ![DJI Mobile SDK](https://img.shields.io/badge/DJI%20MSDK-5.18.0-black)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-7F52FF)
@@ -11,6 +11,8 @@ The app connects to a drone, shows its status, and displays it live on a Mapbox 
 
 > [!WARNING]
 > This app sends real flight commands. Takeoff and return to home start on a single tap, with no confirmation. Remove the propellers and use the simulator while you learn. For real flights, follow your local drone rules and keep the remote controller in your hands.
+>
+> **Format SD Card** on the FPV screen also starts on a single tap. It erases every photo and video on the card.
 
 ## Features
 
@@ -18,7 +20,7 @@ The app connects to a drone, shows its status, and displays it live on a Mapbox 
 |---|---|---|
 | **Dashboard** | Registers the SDK. Shows the drone model, camera, serial number, battery level, and GPS signal. | Done |
 | **Map** | Shows the drone's live position and heading, and the home point. Controls takeoff, landing, return to home, and the simulator. | Done |
-| **FPV** | Dashboard card only | Not built yet |
+| **FPV** | Shows live video from one or two cameras. Takes photos, records video, and shows or formats the SD card. | Done |
 | **Gallery** | Dashboard card only | Not built yet |
 
 The map screen also uses ready-made DJI UX SDK widgets: battery, remote controller signal, video signal, GPS signal, device health, system status, remaining flight time, and the horizontal situation indicator.
@@ -121,7 +123,7 @@ On Windows, use `gradlew.bat :app:installDebug`.
 2. Open the app and grant the permissions.
 3. In Logcat, filter by the tag `DashboardViewModel`.
 
-`onRegisterSuccess` means the SDK is ready. Connect the drone, and the dashboard shows its model, camera, and serial number.
+`onRegisterSuccess` means the SDK is ready. Connect the drone, and the dashboard shows its model, battery level, and GPS signal.
 
 ## Use the map screen
 
@@ -144,6 +146,20 @@ Near the ground, the drone can ask for a landing confirmation. The app then show
 4. Tap **Simulator** and wait until the icon is green. The drone appears at the center of the map.
 5. Tap **Takeoff**.
 
+## Use the FPV screen
+
+Tap the **FPV** card on the dashboard. The main camera fills the screen. If the drone also has an FPV camera, its video appears in a small window at the bottom left. Tap the small window to swap the two videos.
+
+The buttons are on the left side, from top to bottom:
+
+| Button | Action |
+|---|---|
+| **Camera mode** | Switches between photo and video mode. |
+| **Capture / Record** | Takes a photo in photo mode. Starts or stops recording in video mode. A timer shows the recording time. |
+| **Storage info** | Opens a dialog with the storage type, state, capacity, space left, and number of photos left. |
+
+The storage dialog also has the **Format SD Card** button. Copy your files before you tap it.
+
 ## How it works
 
 Each screen has one Activity and one ViewModel. The ViewModel talks to the DJI SDK and publishes the results as `LiveData`. The Activity only updates the UI.
@@ -159,6 +175,7 @@ DJI-Pilot-App/
 │   ├── helpers/DJISimulatorHelper.kt     # Wraps SimulatorManager
 │   └── ui/
 │       ├── dashboard/                    # SDK registration and drone status
+│       ├── fpv/                          # Live video, camera, and SD card
 │       └── map/                          # Map, flight controls, simulator
 ├── android-sdk-v5-uxsdk/                 # DJI UX SDK source module
 ├── dependencies.gradle                   # UX SDK dependencies
@@ -167,7 +184,7 @@ DJI-Pilot-App/
 
 ### The four KeyManager operations
 
-Almost everything in this app uses one of four operations:
+Most features in this app use one of four operations:
 
 | Operation | Method | Example in this project |
 |---|---|---|
@@ -193,7 +210,15 @@ keyManager.performAction(
 )
 ```
 
-Each ViewModel cancels its listeners with `cancelListen(this)` when its screen is destroyed.
+The app cancels its KeyManager listeners with `cancelListen(this)` when a screen is destroyed.
+
+### Live video
+
+The FPV screen does not use KeyManager for video. `FpvViewModel` gets the list of cameras from `MediaDataCenter.getInstance().cameraStreamManager`. `FpvActivity` then passes each camera to an `FPVWidget` from the DJI UX SDK:
+
+```kotlin
+binding.primaryVideoWidget.updateVideoSource(ComponentIndexType.LEFT_OR_MAIN)
+```
 
 ## Follow the lectures
 
@@ -211,6 +236,10 @@ The commits match the course lectures. Check out a commit to see the code at tha
 | 3.8 | Takeoff and landing | `d69419d` |
 | 3.9 | Return to home | `7e11670` |
 | 3.11 | UX SDK widgets | `7234ed6` |
+| 4.2 | Live video source | `535057b` |
+| 4.3 | Camera mode | `cd25ebc` |
+| 4.4 | Take a photo | `1d4dcb3` |
+| 4.5, 4.7 | Record video, SD card info and format | `99f153e` |
 
 ```bash
 git checkout 1eb6d3a   # Go to lecture 3.6
@@ -239,6 +268,22 @@ private fun requiredRuntimePermission(): Array<String> {
     return permissions.toTypedArray()
 }
 ```
+
+**The dashboard shows the wrong camera name or serial number**
+
+The latest code shows fixed sample values for both. To show the real values, use these lines in `observeViewModel()` in `DashboardActivity.kt`:
+
+```kotlin
+binding.payloadName.text = cameraInfo.name
+```
+
+```kotlin
+binding.serialNumber.text = number
+```
+
+**The "Formatting SD Card" dialog does not close**
+
+The dialog stays open if the format fails. Press the back button to close it, then check Logcat for the tag `FpvViewModel`.
 
 **The map is blank**
 
