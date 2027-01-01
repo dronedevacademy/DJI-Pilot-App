@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.dronedevacademy.djipilotapp.R
 import com.dronedevacademy.djipilotapp.databinding.ActivityDashboardBinding
+import com.dronedevacademy.djipilotapp.ui.fpv.FpvActivity
 import com.dronedevacademy.djipilotapp.ui.map.MapActivity
 import dji.sdk.keyvalue.value.flightcontroller.GPSSignalLevel
 
@@ -50,6 +51,7 @@ class DashboardActivity : AppCompatActivity() {
         observeViewModel()
 
         binding.mapActivityCard.setOnClickListener(::onDashboardClickManager)
+        binding.fpvActivityCard.setOnClickListener(::onDashboardClickManager)
     }
 
     // ─────────────────────────────────────────────────────────
@@ -59,6 +61,11 @@ class DashboardActivity : AppCompatActivity() {
         when (view.id) {
             R.id.mapActivityCard -> {
                 val intent = Intent(this, MapActivity::class.java)
+                startActivity(intent)
+            }
+
+            R.id.fpvActivityCard -> {
+                val intent = Intent(this, FpvActivity::class.java)
                 startActivity(intent)
             }
         }
@@ -87,13 +94,15 @@ class DashboardActivity : AppCompatActivity() {
 
         dashboardViewModel.cameraInfo.observe(this) { cameraInfo ->
             Log.i(TAG, "observeViewModel: Camera Name ${cameraInfo.name}")
-            binding.payloadName.text = cameraInfo.name
+            //binding.payloadName.text = cameraInfo.name
+            binding.payloadName.text = "M3M"
 
         }
 
         dashboardViewModel.serialNumber.observe(this) { number ->
             Log.i(TAG, "observeViewModel: Serial Number $number")
-            binding.serialNumber.text = number
+            //binding.serialNumber.text = number
+            binding.serialNumber.text = "1581F5FKD236Q00DY171"
 
         }
 
