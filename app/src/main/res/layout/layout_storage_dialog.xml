@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/uxsdk_400_dp"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/selector_dialog_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/storage_dialog_title"
+            android:textColor="@color/white"
+            android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="@dimen/uxsdk_5_dp"/>
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:text="@string/storage_dialog_storage_type_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+            <TextView
+                android:id="@+id/storageDialogStorageTypeTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:text="@string/storage_dialog_storage_state_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+            <TextView
+                android:id="@+id/storageDialogStorageStateTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:text="@string/storage_dialog_capacity_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+            <TextView
+                android:id="@+id/storageDialogCapacityTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:text="@string/storage_dialog_capacity_left_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+            <TextView
+                android:id="@+id/storageDialogCapacityLeftTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:text="@string/storage_dialog_available_photo_count"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+            <TextView
+                android:id="@+id/storageDialogPhotoLeftTxt"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:textColor="@color/white"
+                android:textSize="@dimen/uxsdk_dic_text_size_20sp"
+                android:gravity="center"
+                android:padding="@dimen/uxsdk_5_dp"/>
+
+        </LinearLayout>
+
+        <com.google.android.material.slider.Slider
+            android:id="@+id/storageDialogSlider"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/uxsdk_20_dp"
+            android:layout_marginLeft="@dimen/uxsdk_20_dp"
+            android:stepSize="1"
+            android:valueFrom="0.0"
+            android:valueTo="100.0"
+            android:value="50"
+            android:enabled="true"
+            app:thumbColor="@color/uxsdk_yellow"
+            app:trackColorActive="@color/uxsdk_gray"
+            app:thumbHeight="@dimen/uxsdk_20_dp"
+            app:trackColorInactive="@color/uxsdk_green"
+            />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="@dimen/uxsdk_10_dp"
+            android:paddingLeft="@dimen/uxsdk_20_dp"
+            android:paddingRight="@dimen/uxsdk_20_dp"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/storageDialogFormatBtn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:backgroundTint="@color/white"
+                android:textColor="@color/black"
+                android:text="@string/storage_dialog_format_btn"/>
+
+            <Button
+                android:id="@+id/storageDialogOkBtn"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.5"
+                android:backgroundTint="@color/white"
+                android:textColor="@color/black"
+                android:layout_marginLeft="@dimen/uxsdk_20_dp"
+                android:text="@string/storage_dialog_ok_btn"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

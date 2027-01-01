@@ -8,4 +8,16 @@
     <string name="dashboard_map_txt" translatable="false">Map</string>
     <string name="dashboard_fpv_txt" translatable="false">FPV</string>
     <string name="dashboard_gallery_txt" translatable="false">Gallery</string>
+
+    <!--  Storage Dialog  -->
+    <string name="storage_dialog_title" translatable="false">STORAGE STATUS</string>
+    <string name="storage_dialog_storage_state_title" translatable="false">STORAGE STATE</string>
+    <string name="storage_dialog_storage_type_title" translatable="false">STORAGE TYPE</string>
+    <string name="storage_dialog_capacity_title" translatable="false">CAPACITY</string>
+    <string name="storage_dialog_capacity_left_title" translatable="false">CAPACITY LEFT</string>
+    <string name="storage_dialog_remaining_title" translatable="false">REMAINING</string>
+    <string name="storage_dialog_available_photo_count" translatable="false">PHOTO COUNT LEFT</string>
+    <string name="storage_dialog_available_video_duration" translatable="false">VIDEO DURATION LEFT</string>
+    <string name="storage_dialog_ok_btn" translatable="false">OK</string>
+    <string name="storage_dialog_format_btn" translatable="false">Format SD Card</string>
 </resources>
